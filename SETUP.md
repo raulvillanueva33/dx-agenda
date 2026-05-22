@@ -1,5 +1,9 @@
 # SETUP — DX Agenda
 
+> **Producción ya desplegada:** https://dx-agenda.vercel.app
+> **Repo:** https://github.com/raulvillanueva33/dx-agenda
+> **Estado de variables y próximos pasos:** ver [PRODUCTION.md](./PRODUCTION.md)
+
 Guía paso a paso para tener la app conectada a tu Gmail real, en local y en producción. Tiempo estimado: **20-30 min** la primera vez.
 
 > Antes de empezar, ten a mano: tu Gmail (`raulvillanueva@gmail.com`), tarjeta opcional para Google Cloud (no se cobra en este uso), y una terminal en `dx-agenda/`.
@@ -82,10 +86,10 @@ gcloud services enable gmail.googleapis.com pubsub.googleapis.com
 - **Name**: `DX Agenda Web`
 - **Authorized JavaScript origins**:
   - `http://localhost:3000`
-  - `https://dx-agenda.vercel.app` *(o el dominio que use Vercel)*
+  - `https://dx-agenda.vercel.app` *(producción actual)* *(o el dominio que use Vercel)*
 - **Authorized redirect URIs**:
   - `http://localhost:3000/api/gmail/callback`
-  - `https://dx-agenda.vercel.app/api/gmail/callback`
+  - `https://dx-agenda.vercel.app/api/gmail/callback` *(producción actual)*
 - **Create**.
 
 Se abre un modal con:
@@ -263,7 +267,7 @@ vercel --prod
    - `GOOGLE_REDIRECT_URI` → `https://dx-agenda.vercel.app/api/gmail/callback`
    - Re-deploy: `vercel --prod`
 2. **Google Cloud Credentials** → tu OAuth Client → añade en redirect URIs:
-   - `https://dx-agenda.vercel.app/api/gmail/callback`
+   - `https://dx-agenda.vercel.app/api/gmail/callback` *(producción actual)*
 3. **Pub/Sub subscription** `gmail-watch-push` → Edit → Push endpoint:
    - `https://dx-agenda.vercel.app/api/gmail/webhook?token=EL_PUBSUB_VERIFICATION_TOKEN`
 
