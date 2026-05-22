@@ -6,7 +6,8 @@
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "audit:rule": "bash -c 'count=$(grep -rn \"removeLabelIds\" --include=\"*.ts\" --include=\"*.tsx\" --exclude-dir=node_modules --exclude-dir=.next . | grep -v \"^./app/api/gmail/confirm-worked/route.ts:\" | wc -l); if [ \"$count\" -ne 0 ]; then echo \"FAIL: removeLabelIds found outside confirm-worked route\"; exit 1; else echo \"OK: removeLabelIds only used in confirm-worked route\"; fi'"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4",

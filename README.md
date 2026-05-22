@@ -1,15 +1,36 @@
 # DX Agenda
 
-Gestión de correos UNREAD para DiSignXpress. Resume y clasifica tus emails en negocio / proveedor / finanzas / publicidad / otros, te deja responder un acuse de recibido y **solo marca el email como READ en Gmail cuando tú presionas "Confirmar trabajado"**.
+Gestión de correos UNREAD para DiSignXpress. Resume y clasifica tus emails en negocio / proveedor / finanzas / publicidad / otros, te deja responder un acuse de recibido y solo marca el email como READ en Gmail cuando tú presionas **Confirmar trabajado**.
 
-## Regla crítica e inviolable
+---
 
-`users.messages.modify` con `removeLabelIds: ['UNREAD']` se llama **únicamente** desde `app/api/gmail/confirm-worked/route.ts`. Ningún otro path (apertura, sync, webhook, acuse, refresh) toca el label UNREAD. Verificable con:
+## ⚠️ REGLA CRÍTICA E INVIOLABLE
+
+> **Ningún correo se marca como READ en Gmail hasta que el usuario presione "Confirmar trabajado" en la app.**
+>
+> - Abrir un correo, leerlo, resumirlo, clasificarlo o enviar acuse de recibido **NO** quita el label `UNREAD` en Gmail.
+> - El **único** endpoint autorizado para llamar `users.messages.modify` con `removeLabelIds: ['UNREAD']` es:
+>
+>   **`app/api/gmail/confirm-worked/route.ts`** — y solo después de marcar `status = 'worked'` y `worked_at` en Supabase con `worked_by = user.id`.
+
+### Cómo se garantiza
+
+- `lib/sync.ts` y `app/api/gmail/webhook/route.ts` ingresan correos a Supabase **sin** llamar `messages.modify`.
+- `app/api/messages/[id]/route.ts` (abrir detalle) cambia `status` a `reviewing` en DB pero **no** toca Gmail.
+- `lib/ack.ts` (responder recibido) llama solo `users.messages.send` — **no** `modify`.
+- Cualquier fallo en la llamada a Gmail después de marcar `worked` queda registrado en `audit_log` con `action = 'gmail.unread.remove_failed'` para reconciliación.
+
+### Verificación automática
 
 ```bash
-grep -rn "removeLabelIds" .
-# → solo debe aparecer en app/api/gmail/confirm-worked/route.ts
+grep -rn "removeLabelIds" --include="*.ts" --include="*.tsx" .
+# Único match en código de la app debe ser:
+# app/api/gmail/confirm-worked/route.ts:NN:  removeLabelIds: ["UNREAD"]
 ```
+
+También hay un test de auditoría sugerido en `npm run audit:rule` (ver `package.json`).
+
+---
 
 ## Stack
 
